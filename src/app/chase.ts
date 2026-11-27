@@ -64,8 +64,8 @@ export function evaluateChase(scenario: Scenario): {
     ["Runs needed", runsNeeded],
     ["Balls left", ballsLeft],
     ["Wickets in hand", wicketLeft],
-    ["Current run rate", rr?.toFixed(2) ?? "—"],
     ["Required run rate", reqRr?.toFixed(2) ?? "—"],
+    ["Current run rate", rr?.toFixed(2) ?? "—"],
   ];
 
   let message: string;

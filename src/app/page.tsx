@@ -4,6 +4,19 @@ import { useState } from "react";
 import { BATTING_TEAMS, BOWLING_TEAMS, CITIES } from "./model";
 import { evaluateChase, formatOvers, INNINGS_BALLS, parseOvers, type Scenario } from "./chase";
 
+const TEAM_CODES: Record<string, string> = {
+  "Chennai Super Kings": "CSK",
+  "Delhi Capitals": "DC",
+  "Gujarat Titans": "GT",
+  "Kolkata Knight Riders": "KKR",
+  "Lucknow Super Giants": "LSG",
+  "Mumbai Indians": "MI",
+  "Punjab Kings": "PBKS",
+  "Rajasthan Royals": "RR",
+  "Royal Challengers Bengaluru": "RCB",
+  "Sunrisers Hyderabad": "SRH",
+};
+
 const EXAMPLE: Scenario = {
   battingTeam: "Royal Challengers Bengaluru",
   bowlingTeam: "Chennai Super Kings",
@@ -29,6 +42,8 @@ export default function Home() {
   const battingTenths = battingWinProb === null ? null : Math.round(battingWinProb * 1000);
   const ballsBowled = parseOvers(scenario.overs);
   const { battingTeam, bowlingTeam, city } = scenario;
+  const battingCode = TEAM_CODES[battingTeam];
+  const bowlingCode = TEAM_CODES[bowlingTeam];
 
   function update(field: keyof Scenario, value: string) {
     setScenario((previous) => ({ ...previous, [field]: value }));
@@ -46,30 +61,32 @@ export default function Home() {
     <>
       <header className="site-header">
         <div className="shell header-inner">
-          <span className="brand">
-            <span className="brand-icon" aria-hidden="true"><i /><i /><i /></span>
-            IPL Win Predictor
-          </span>
-          <a className="header-link" href="#about" onClick={() => setShowAbout(true)}>About the model</a>
+          <span className="brand">IPL <b>Win Predictor</b></span>
+          <nav className="site-nav" aria-label="Main navigation">
+            <a href="#calculator" aria-current="location">Calculator</a>
+            <a href="#about" onClick={() => setShowAbout(true)}>About the model</a>
+          </nav>
         </div>
       </header>
 
-      <main className="shell">
-        <section className="hero">
-          <div className="hero-copy">
-            <p className="eyebrow">Indian Premier League</p>
-            <h1>Win Probability</h1>
-            <p>Enter a chase scenario to see each team’s chance of winning.</p>
+      <div className="stadium-banner" aria-hidden="true" />
+      <main className="shell" id="calculator">
+        <div className="match-strip" role="region" aria-label="Match scorecard">
+          <div>{battingCode} vs {bowlingCode}</div>
+          <div id="match-city">{city}</div>
+          <div>
+            <strong>{errors.score ? "—" : scenario.score}/{errors.wickets ? "—" : scenario.wickets}</strong>
+            {ballsBowled !== null && <span className="overs">({formatOvers(ballsBowled)} ov)</span>}
           </div>
-        </section>
+          <div>Target <strong>{errors.target ? "—" : scenario.target}</strong></div>
+          <div><span className="chasing">{battingCode} chasing</span></div>
+        </div>
+        <h1>Win Probability</h1>
 
         <div className="dashboard">
           <section className="card setup" aria-labelledby="setup-title">
-            <header className="card-heading matchup-heading">
-              <div>
-                <h2 id="setup-title">Match setup</h2>
-                <p>Enter the second-innings score and match context.</p>
-              </div>
+            <header className="card-heading">
+              <h2 id="setup-title">Match setup</h2>
               <button className="swap-teams" type="button" onClick={swapTeams}>Swap teams</button>
             </header>
             <div id="chase-form">
@@ -92,7 +109,7 @@ export default function Home() {
                     )}
                   </select>
                 </label>
-                <label className="full-width">
+                <label>
                   Match city
                   <select value={city} onChange={(event) => update("city", event.target.value)}>
                     {CITIES.map((name) => <option key={name}>{name}</option>)}
@@ -116,7 +133,7 @@ export default function Home() {
                       </div>
                     );
                   })}
-                  <label className="overs-slider full-width">
+                  <label className="overs-slider">
                     Adjust balls completed
                     <input type="range" min={0} max={INNINGS_BALLS} step={1}
                       value={ballsBowled ?? 0}
@@ -134,20 +151,20 @@ export default function Home() {
               <header className="card-heading">
                 <h2 id="prediction-title">Win probability</h2>
               </header>
-              <div role="status" aria-atomic="true">
+              <div className="prediction-body" role="status" aria-atomic="true">
                 <p className="prediction-note">{result?.message ?? "Enter a valid scorecard to see the prediction."}</p>
                 {battingTenths !== null && (
                   <>
                     <div className="teams">
                       <div className="team team-batting">
-                        <div className="team-role"><span aria-hidden="true" /> Batting</div>
+                        <div className="team-role">{battingCode}</div>
                         <strong>{(battingTenths / 10).toFixed(1)}%</strong>
-                        <p>{battingTeam}</p>
+                        <p>{battingTeam} · Batting</p>
                       </div>
                       <div className="team team-bowling">
-                        <div className="team-role"><span aria-hidden="true" /> Bowling</div>
+                        <div className="team-role">{bowlingCode}</div>
                         <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
-                        <p>{bowlingTeam}</p>
+                        <p>{bowlingTeam} · Bowling</p>
                       </div>
                     </div>
                     <div className="probability-bar" aria-hidden="true">
