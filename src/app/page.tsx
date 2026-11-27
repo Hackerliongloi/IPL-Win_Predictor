@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { BATTING_TEAMS, BOWLING_TEAMS, CITIES } from "./model";
 import { evaluateChase, formatOvers, INNINGS_BALLS, parseOvers, type Scenario } from "./chase";
@@ -157,12 +158,18 @@ export default function Home() {
                   <>
                     <div className="teams">
                       <div className="team team-batting">
-                        <div className="team-role">{battingCode}</div>
+                        <div className="team-role">
+                          <Image className="team-logo" src={`/team-logos/${battingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                          <span>{battingCode}</span>
+                        </div>
                         <strong>{(battingTenths / 10).toFixed(1)}%</strong>
                         <p>{battingTeam} · Batting</p>
                       </div>
                       <div className="team team-bowling">
-                        <div className="team-role">{bowlingCode}</div>
+                        <div className="team-role">
+                          <Image className="team-logo" src={`/team-logos/${bowlingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                          <span>{bowlingCode}</span>
+                        </div>
                         <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
                         <p>{bowlingTeam} · Bowling</p>
                       </div>

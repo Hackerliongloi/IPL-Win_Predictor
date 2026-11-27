@@ -18,3 +18,5 @@ Enter the target to win, current score, completed overs and wickets lost. Cricke
 ## Model
 
 The browser uses the logistic regression coefficients from the project's fitted scikit-learn model. The original training notebook split individual delivery rows between training and test sets, so some matches can appear in both sets and inflate reported accuracy. The model uses the first-innings total internally as it did during training. The dashboard shows the runs needed to win and uses the completed legal balls entered by the user. Bangalore and Bengaluru are distinct categories in the fitted model.
+
+Team logos are sourced from the [official IPL teams page](https://www.iplt20.com/teams).
