@@ -29,15 +29,14 @@ const EXAMPLE: Scenario = {
 };
 
 const SCORE_FIELDS = [
-  { name: "target", label: "Target", help: "First-innings total plus 1." },
-  { name: "score", label: "Current score", help: null },
-  { name: "overs", label: "Overs", help: "13.2 means 13 overs and 2 balls." },
-  { name: "wickets", label: "Wickets lost", help: null },
+  { name: "target", label: "Target" },
+  { name: "score", label: "Current score" },
+  { name: "overs", label: "Overs" },
+  { name: "wickets", label: "Wickets lost" },
 ] as const;
 
 export default function Home() {
   const [scenario, setScenario] = useState(EXAMPLE);
-  const [showAbout, setShowAbout] = useState(false);
   const { errors, result } = evaluateChase(scenario);
   const battingWinProb = result?.battingWinProb ?? null;
   const battingTenths = battingWinProb === null ? null : Math.round(battingWinProb * 1000);
@@ -65,7 +64,6 @@ export default function Home() {
           <span className="brand">IPL Win Predictor</span>
           <nav className="site-nav" aria-label="Main navigation">
             <a href="#calculator" aria-current="location">Calculator</a>
-            <a href="#about" onClick={() => setShowAbout(true)}>About the model</a>
           </nav>
         </div>
       </header>
@@ -121,7 +119,7 @@ export default function Home() {
               <fieldset>
                 <legend>Chase scorecard</legend>
                 <div className="form-grid">
-                  {SCORE_FIELDS.map(({ name, label, help }) => {
+                  {SCORE_FIELDS.map(({ name, label }) => {
                     const error = errors[name];
                     return (
                       <div className="score-field" key={name}>
@@ -129,9 +127,9 @@ export default function Home() {
                         <input id={name} type="text" inputMode={name === "overs" ? "decimal" : "numeric"}
                           value={scenario[name]} onChange={(event) => update(name, event.target.value)}
                           aria-invalid={Boolean(error)}
-                          aria-describedby={error || help ? `${name}-hint` : undefined}
+                          aria-describedby={error ? `${name}-error` : undefined}
                         />
-                        {(error || help) && <span className={error ? "error" : "hint"} id={`${name}-hint`}>{error || help}</span>}
+                        {error && <span className="error" id={`${name}-error`}>{error}</span>}
                       </div>
                     );
                   })}
@@ -148,57 +146,53 @@ export default function Home() {
             </div>
           </section>
 
-          <section className="card prediction" aria-labelledby="prediction-title">
-            <header className="card-heading">
-              <h2 id="prediction-title">Win probability</h2>
-            </header>
-            <div className="prediction-body" role="status" aria-atomic="true">
-              <p className="prediction-note">{result?.message ?? "Enter a valid scorecard to see the prediction."}</p>
-              {battingTenths !== null && (
-                <div className="probability-content">
-                  <div className="teams">
-                    <div className="team team-batting">
-                      <Image className="team-logo" src={`/team-logos/${battingCode}.webp`} width={52} height={52} alt="" unoptimized />
-                      <div className="team-role">
-                        <span>{battingCode}</span>
-                        <p>{battingTeam} · Batting</p>
+          <div className="results">
+            <section className="card prediction" aria-labelledby="prediction-title">
+              <header className="card-heading">
+                <h2 id="prediction-title">Win probability</h2>
+              </header>
+              <div className="prediction-body" role="status" aria-atomic="true">
+                <p className="prediction-note">{result?.message ?? "Enter a valid scorecard to see the prediction."}</p>
+                {battingTenths !== null && (
+                  <div className="probability-content">
+                    <div className="teams">
+                      <div className="team team-batting">
+                        <Image className="team-logo" src={`/team-logos/${battingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                        <div className="team-role">
+                          <span>{battingCode}</span>
+                          <p>{battingTeam} · Batting</p>
+                        </div>
+                        <strong>{(battingTenths / 10).toFixed(1)}%</strong>
                       </div>
-                      <strong>{(battingTenths / 10).toFixed(1)}%</strong>
+                      <div className="team team-bowling">
+                        <Image className="team-logo" src={`/team-logos/${bowlingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                        <div className="team-role">
+                          <span>{bowlingCode}</span>
+                          <p>{bowlingTeam} · Bowling</p>
+                        </div>
+                        <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
+                      </div>
                     </div>
-                    <div className="team team-bowling">
-                      <Image className="team-logo" src={`/team-logos/${bowlingCode}.webp`} width={52} height={52} alt="" unoptimized />
-                      <div className="team-role">
-                        <span>{bowlingCode}</span>
-                        <p>{bowlingTeam} · Bowling</p>
-                      </div>
-                      <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
+                    <div className="probability-bar" aria-hidden="true">
+                      <span style={{ width: `${battingTenths / 10}%` }} />
                     </div>
                   </div>
-                  <div className="probability-bar" aria-hidden="true">
-                    <span style={{ width: `${battingTenths / 10}%` }} />
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {result && (
-            <section className="card pressure" aria-labelledby="pressure-title">
-              <header className="card-heading"><h2 id="pressure-title">Chase equation</h2></header>
-              <dl className="metrics">
-                {result.metrics.map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
+                )}
+              </div>
             </section>
-          )}
-        </div>
 
-        <details id="about" className="card about" open={showAbout}
-          onToggle={(event) => setShowAbout(event.currentTarget.open)}>
-          <summary>About the model</summary>
-          <p>The estimates come from a logistic regression model trained on historical IPL chase deliveries. It uses the teams, city, runs and balls remaining, wickets in hand, and both run rates. The calculator supports standard 20-over chases and updates as you edit the scorecard.</p>
-        </details>
+            {result && (
+              <section className="card pressure" aria-labelledby="pressure-title">
+                <header className="card-heading"><h2 id="pressure-title">Chase equation</h2></header>
+                <dl className="metrics">
+                  {result.metrics.map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+              </section>
+            )}
+          </div>
+        </div>
       </main>
     </>
   );

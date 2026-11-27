@@ -156,8 +156,7 @@ select {
   background-size: 4px 4px;
   background-repeat: no-repeat;
 }
-.hint, .error { font-size: .75rem; font-weight: 520; line-height: 1.35; }
-.hint { color: var(--muted); }
+.error { font-size: .75rem; font-weight: 520; line-height: 1.35; }
 .error { color: #a92042; }
 #form-error { margin-top: 5px; }
 [aria-invalid="true"] { border-color: #be4165; }
@@ -188,7 +187,8 @@ select {
 .calculate:hover { background: #124da9; }
 .overs-slider input { min-height: 27px; padding: 0; accent-color: var(--blue); cursor: pointer; }
 
-.prediction { display: flex; flex-direction: column; align-self: stretch; }
+.results { display: grid; min-width: 0; gap: 16px; }
+.prediction { display: flex; flex-direction: column; }
 .prediction-body { display: flex; flex: 1; flex-direction: column; padding: 0 18px 16px; }
 .probability-content { display: flex; flex: 1; flex-direction: column; }
 .prediction-note { color: var(--muted); font-size: .875rem; line-height: 1.4; }
@@ -232,7 +232,7 @@ select {
 }
 .probability-bar span { display: block; height: 100%; background: #246cdd; }
 
-.pressure { grid-column: 1 / -1; background: #e5effa; box-shadow: none; }
+.pressure { background: #e5effa; box-shadow: none; }
 .pressure .card-heading { padding-bottom: 3px; }
 .metrics {
   display: grid;
@@ -258,9 +258,6 @@ select {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.about { margin-top: 15px; padding: 12px 17px; }
-.about summary { font-size: .875rem; font-weight: 700; cursor: pointer; }
-.about p { max-width: 72ch; margin-top: 8px; color: var(--muted); line-height: 1.55; }
 
 @container (max-width: 420px) {
   fieldset .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -271,7 +268,7 @@ select {
 @media (max-width: 760px) {
   .shell { width: calc(100% - 28px); }
   .dashboard { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
-  .prediction { grid-row: 1; }
+  .results { grid-row: 1; gap: 12px; }
   .match-strip { padding: 15px; }
   input, select { font-size: 1rem; }
 }
