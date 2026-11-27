@@ -31,7 +31,7 @@ const EXAMPLE: Scenario = {
 const SCORE_FIELDS = [
   { name: "target", label: "Target", help: "First-innings total plus 1." },
   { name: "score", label: "Current score", help: null },
-  { name: "overs", label: "Overs completed", help: "13.2 means 13 overs and 2 balls." },
+  { name: "overs", label: "Overs", help: "13.2 means 13 overs and 2 balls." },
   { name: "wickets", label: "Wickets lost", help: null },
 ] as const;
 
@@ -62,7 +62,7 @@ export default function Home() {
     <>
       <header className="site-header">
         <div className="shell header-inner">
-          <span className="brand">IPL <b>Win Predictor</b></span>
+          <span className="brand">IPL Win Predictor</span>
           <nav className="site-nav" aria-label="Main navigation">
             <a href="#calculator" aria-current="location">Calculator</a>
             <a href="#about" onClick={() => setShowAbout(true)}>About the model</a>
@@ -70,19 +70,20 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="stadium-banner" aria-hidden="true" />
       <main className="shell" id="calculator">
         <div className="match-strip" role="region" aria-label="Match scorecard">
-          <div>{battingCode} vs {bowlingCode}</div>
-          <div id="match-city">{city}</div>
           <div>
-            <strong>{errors.score ? "—" : scenario.score}/{errors.wickets ? "—" : scenario.wickets}</strong>
-            {ballsBowled !== null && <span className="overs">({formatOvers(ballsBowled)} ov)</span>}
+            <p className="match-city">{city}</p>
+            <h1>{battingCode} vs {bowlingCode}</h1>
           </div>
-          <div>Target <strong>{errors.target ? "—" : scenario.target}</strong></div>
-          <div><span className="chasing">{battingCode} chasing</span></div>
+          <div className="match-tally">
+            <strong>{errors.score ? "—" : scenario.score}/{errors.wickets ? "—" : scenario.wickets}</strong>
+            <p className="match-meta">
+              {ballsBowled !== null && <span>{formatOvers(ballsBowled)} overs</span>}
+              <span>Target <b>{errors.target ? "—" : scenario.target}</b></span>
+            </p>
+          </div>
         </div>
-        <h1>Win Probability</h1>
 
         <div className="dashboard">
           <section className="card setup" aria-labelledby="setup-title">
@@ -147,52 +148,50 @@ export default function Home() {
             </div>
           </section>
 
-          <div className="results">
-            <section className="card prediction" aria-labelledby="prediction-title">
-              <header className="card-heading">
-                <h2 id="prediction-title">Win probability</h2>
-              </header>
-              <div className="prediction-body" role="status" aria-atomic="true">
-                <p className="prediction-note">{result?.message ?? "Enter a valid scorecard to see the prediction."}</p>
-                {battingTenths !== null && (
-                  <>
-                    <div className="teams">
-                      <div className="team team-batting">
-                        <div className="team-role">
-                          <Image className="team-logo" src={`/team-logos/${battingCode}.webp`} width={52} height={52} alt="" unoptimized />
-                          <span>{battingCode}</span>
-                        </div>
-                        <strong>{(battingTenths / 10).toFixed(1)}%</strong>
+          <section className="card prediction" aria-labelledby="prediction-title">
+            <header className="card-heading">
+              <h2 id="prediction-title">Win probability</h2>
+            </header>
+            <div className="prediction-body" role="status" aria-atomic="true">
+              <p className="prediction-note">{result?.message ?? "Enter a valid scorecard to see the prediction."}</p>
+              {battingTenths !== null && (
+                <div className="probability-content">
+                  <div className="teams">
+                    <div className="team team-batting">
+                      <Image className="team-logo" src={`/team-logos/${battingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                      <div className="team-role">
+                        <span>{battingCode}</span>
                         <p>{battingTeam} · Batting</p>
                       </div>
-                      <div className="team team-bowling">
-                        <div className="team-role">
-                          <Image className="team-logo" src={`/team-logos/${bowlingCode}.webp`} width={52} height={52} alt="" unoptimized />
-                          <span>{bowlingCode}</span>
-                        </div>
-                        <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
+                      <strong>{(battingTenths / 10).toFixed(1)}%</strong>
+                    </div>
+                    <div className="team team-bowling">
+                      <Image className="team-logo" src={`/team-logos/${bowlingCode}.webp`} width={52} height={52} alt="" unoptimized />
+                      <div className="team-role">
+                        <span>{bowlingCode}</span>
                         <p>{bowlingTeam} · Bowling</p>
                       </div>
+                      <strong>{((1000 - battingTenths) / 10).toFixed(1)}%</strong>
                     </div>
-                    <div className="probability-bar" aria-hidden="true">
-                      <span style={{ width: `${battingTenths / 10}%` }} />
-                    </div>
-                  </>
-                )}
-              </div>
-            </section>
+                  </div>
+                  <div className="probability-bar" aria-hidden="true">
+                    <span style={{ width: `${battingTenths / 10}%` }} />
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
 
-            {result && (
-              <section className="card pressure" aria-labelledby="pressure-title">
-                <header className="card-heading"><h2 id="pressure-title">Chase equation</h2></header>
-                <dl className="metrics">
-                  {result.metrics.map(([label, value]) => (
-                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                  ))}
-                </dl>
-              </section>
-            )}
-          </div>
+          {result && (
+            <section className="card pressure" aria-labelledby="pressure-title">
+              <header className="card-heading"><h2 id="pressure-title">Chase equation</h2></header>
+              <dl className="metrics">
+                {result.metrics.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+            </section>
+          )}
         </div>
 
         <details id="about" className="card about" open={showAbout}
